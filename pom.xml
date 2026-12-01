@@ -103,6 +103,22 @@
 							<goal>shade</goal>
 						</goals>
 						<configuration>
+							<!-- the SAP JCo library must not be part of the jar (SAP does not allow redistributing it),
+							     it is loaded from the sapjco3.jar next to this jar (see Class-Path in the manifest) -->
+							<artifactSet>
+								<excludes>
+									<exclude>com.sap.jco:*</exclude>
+								</excludes>
+							</artifactSet>
+							<filters>
+								<filter>
+									<artifact>*:*</artifact>
+									<excludes>
+										<exclude>com/sap/conn/**</exclude>
+										<exclude>**/*sapjco*</exclude>
+									</excludes>
+								</filter>
+							</filters>
 							<transformers>
 								<transformer
 									implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
