@@ -44,6 +44,63 @@ usage: java -jar saprfcproxy-<version>.jar
 
 The service use per default port 9999
 
+# Start the service in test mode (with a mocked SAP system)
+
+For tests you need neither a SAP system nor the SAP JCo library. In test mode the service uses the library of the project [sapjco3-mock](https://github.com/jlolling/sapjco3-mock) instead of the real sapjco3.jar. It simulates the SAP logon and the function RFC_READ_TABLE, with tables read from CSV files.
+
+1. Check out both projects next to each other and build them. The mock can also be used as the JCo library for the build of this service:
+
+```
+git clone https://github.com/jlolling/sapjco3-mock.git
+git clone https://github.com/jlolling/SAPRFCProxyServer.git
+cd sapjco3-mock
+mvn package
+cd ../SAPRFCProxyServer
+mvn package -DskipTests -Dsapjco3Path="$(cd ../sapjco3-mock && pwd)/sapjco3.jar"
+```
+
+This build also copies the mock to target/sapjco3.jar. Do not use this file in production, use the real sapjco3.jar there.
+
+2. Start the service (macOS / Linux, on Windows use start-testmode.bat):
+
+```./start-testmode.sh```
+
+All options of the service can be added, e.g. `-p 9998` for a different port. If the mock project is located somewhere else, set the environment variable SAPJCO_MOCK_DIR to its directory.
+
+3. Send a request:
+
+```
+curl -H "Content-Type: application/json" http://localhost:9999/tableinput -d '{
+  "destination":{
+     "destinationType":"application_server",
+     "host":"sapapp.mock.local",
+     "client":"100",
+     "systemNumber":"00",
+     "language":"EN",
+     "user":"TESTUSER",
+     "password":"Test1234!"
+  },
+  "tableName":"T001",
+  "fields":["BUKRS","BUTXT","LAND1"],
+  "filter":"LAND1 = '\''DE'\''",
+  "limit":10
+}'
+```
+
+Response:
+
+```
+[
+["1000","Muster AG","DE"]
+]
+```
+
+To test the logon with a message server use `"destinationType":"message_server"`, `"host":"sapms.mock.local"`, `"r3name":"MCK"` and `"group":"PUBLIC"`. The host names exist only within the mock and do not have to be resolvable.
+
+The simulated system (hosts, clients, users, delays and errors) is configured in example/sapjco-mock.properties of the mock project and the test data are in example/tables/\<TABLE\>.csv. To add a table, simply add a CSV file there. See the [README of sapjco3-mock](https://github.com/jlolling/sapjco3-mock#readme) for the details.
+
+Stop the service with Ctrl+C or the shutdown endpoint (see below).
+
 # Stop the service
 You can simply kill the process or you can gracefully shutdown the service with the help of a REST client (like Talend API Tester or SoapUI). Please call the endpoint (below) and this will shutdown the service.
  
