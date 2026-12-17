@@ -137,6 +137,13 @@ public class Main {
     	start();
 	}
 
+	/**
+	 * Returns the version of the service or null if it is not started from the jar
+	 */
+	public static String getVersion() {
+		return version;
+	}
+
 	public static String readVersionNumber() {
 		String groupId = "de.jlo.talendcomp";
 		String artifactId = "saprfcproxyserver";

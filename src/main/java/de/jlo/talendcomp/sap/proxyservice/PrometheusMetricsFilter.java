@@ -19,6 +19,7 @@ import java.io.IOException;
 
 import io.prometheus.client.Counter;
 import io.prometheus.client.Histogram;
+import io.prometheus.client.Info;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
@@ -54,12 +55,17 @@ public class PrometheusMetricsFilter implements Filter {
             builder = builder.buckets(buckets);
         }
         histogram = builder
-                .help("Request duration")
-                .name("duration")
+                .help("Service request duration in seconds")
+                .name("service_request_duration")
                 .register();
-        statusCounter = Counter.build("request_status_total", "HTTP status codes of requests")
+        statusCounter = Counter.build("service_request_status_total", "HTTP status codes of requests")
                 .labelNames("path", "method", "status")
                 .register();
+        // the start time is already available as process_start_time_seconds
+        String version = Main.getVersion();
+        Info.build("service", "Service info")
+                .register()
+                .info("version", version != null ? version : "unknown");
     }
 
     @Override
