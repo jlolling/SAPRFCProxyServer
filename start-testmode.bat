@@ -37,21 +37,20 @@ if not exist "%MOCK_CONFIG%" (
 
 cd /d "%SCRIPT_DIR%"
 
-REM Proxy-Jar suchen (das neueste, ohne original-Jar); falls nicht vorhanden: bauen
-set "PROXY_JAR="
-for /f "delims=" %%F in ('dir /b /o-d "target\saprfcproxyserver-*.jar" 2^>nul ^| findstr /v /b "original-"') do (
-    if not defined PROXY_JAR set "PROXY_JAR=%SCRIPT_DIR%target\%%F"
+REM Das Proxy-Jar muss zur Version in der pom.xml passen (in target\ kann noch das
+REM Jar einer aelteren Version liegen), falls nicht vorhanden: bauen
+set "VERSION="
+for /f "tokens=3 delims=<>" %%V in ('findstr /c:"<version>" pom.xml') do (
+    if not defined VERSION set "VERSION=%%V"
 )
-if not defined PROXY_JAR (
-    echo Kein Proxy-Jar in target\ gefunden, baue das Projekt ...
-    call mvn -q package -DskipTests
+set "PROXY_JAR=%SCRIPT_DIR%target\saprfcproxyserver-%VERSION%.jar"
+if not exist "%PROXY_JAR%" (
+    echo Proxy-Jar der Version %VERSION% nicht in target\ gefunden, baue das Projekt ...
+    call mvn -q clean package -DskipTests
     if errorlevel 1 exit /b 1
-    for /f "delims=" %%F in ('dir /b /o-d "target\saprfcproxyserver-*.jar" 2^>nul ^| findstr /v /b "original-"') do (
-        if not defined PROXY_JAR set "PROXY_JAR=%SCRIPT_DIR%target\%%F"
-    )
 )
-if not defined PROXY_JAR (
-    echo Proxy-Jar konnte nicht erstellt werden.
+if not exist "%PROXY_JAR%" (
+    echo Proxy-Jar konnte nicht erstellt werden: %PROXY_JAR%
     exit /b 1
 )
 

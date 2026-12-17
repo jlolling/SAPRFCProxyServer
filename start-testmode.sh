@@ -33,14 +33,15 @@ fi
 
 cd "$SCRIPT_DIR"
 
-# Proxy-Jar suchen, falls nicht vorhanden: bauen
-PROXY_JAR="$(ls -t "$SCRIPT_DIR"/target/saprfcproxyserver-*.jar 2>/dev/null | grep -v original | head -n 1 || true)"
-if [ -z "$PROXY_JAR" ]; then
-	echo "Kein Proxy-Jar in target/ gefunden, baue das Projekt ..."
-	mvn -q package -DskipTests
-	PROXY_JAR="$(ls -t "$SCRIPT_DIR"/target/saprfcproxyserver-*.jar 2>/dev/null | grep -v original | head -n 1 || true)"
-	if [ -z "$PROXY_JAR" ]; then
-		echo "Proxy-Jar konnte nicht erstellt werden." >&2
+# Das Proxy-Jar muss zur Version in der pom.xml passen (in target/ kann noch das
+# Jar einer älteren Version liegen), falls nicht vorhanden: bauen
+VERSION="$(sed -n 's|.*<version>\(.*\)</version>.*|\1|p' pom.xml | head -n 1)"
+PROXY_JAR="$SCRIPT_DIR/target/saprfcproxyserver-$VERSION.jar"
+if [ ! -f "$PROXY_JAR" ]; then
+	echo "Proxy-Jar der Version $VERSION nicht in target/ gefunden, baue das Projekt ..."
+	mvn -q clean package -DskipTests
+	if [ ! -f "$PROXY_JAR" ]; then
+		echo "Proxy-Jar konnte nicht erstellt werden: $PROXY_JAR" >&2
 		exit 1
 	fi
 fi
