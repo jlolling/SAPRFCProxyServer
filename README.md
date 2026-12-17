@@ -65,7 +65,7 @@ This build also copies the mock to target/sapjco3.jar. Do not use this file in p
 
 ```./start-testmode.sh```
 
-All options of the service can be added, e.g. `-p 9998` for a different port. If the mock project is located somewhere else, set the environment variable SAPJCO_MOCK_DIR to its directory.
+The script starts the jar of the version given in the pom.xml and builds it if it is missing in target/. All options of the service can be added, e.g. `-p 9998` for a different port. If the mock project is located somewhere else, set the environment variable SAPJCO_MOCK_DIR to its directory.
 
 3. Send a request:
 
