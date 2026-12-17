@@ -30,7 +30,7 @@ The example log file creates a log file service.log in the sub dir log/ and roll
 
 # Start the service
 
-```java -Dlog4j2.configurationFile=log4j2.xml -jar saprfcproxyserver-4.0.jar```
+```java -Dlog4j2.configurationFile=log4j2.xml -jar saprfcproxyserver-4.1.jar```
 
 Help page output with parameter -h or --help
 
@@ -235,6 +235,19 @@ Response: 200 with body Content-Type: text/plain
 
 JVM and performance metrics about the service endpoints
 
+Metrics of the service itself:
+
+| Metric | Type | Labels | Meaning |
+|---|---|---|---|
+| `service_request_duration` | histogram | `path`, `method` | Duration of the requests in seconds (`_bucket`, `_count`, `_sum`) |
+| `service_request_status_total` | counter | `path`, `method`, `status` | Number of requests per HTTP status code |
+| `service_info` | info | `version` | Version of the service, the value is always 1 |
+
+Only requests to `/tableinput` and `/sap-ping` are measured. The buckets of the histogram can be changed with the option `-b` (comma separated seconds, default: `0.001,0.1,1,10,100,1000`).
+The start time of the service is available as `process_start_time_seconds`. The other metrics (`jvm_*`, `process_*`) are the standard metrics of the Prometheus Java client.
+
+To get only particular metrics use the parameter `name[]`, e.g. ```/metrics?name[]=service_info```
+
 Example:
 
 ```
@@ -348,26 +361,29 @@ jvm_threads_deadlocked 0.0
 # HELP jvm_threads_deadlocked_monitor Cycles of JVM-threads that are in deadlock waiting to acquire object monitors
 # TYPE jvm_threads_deadlocked_monitor gauge
 jvm_threads_deadlocked_monitor 0.0
-# HELP request_status_total HTTP status codes of requests
-# TYPE request_status_total counter
-request_status_total{path="/sap-ping",method="POST",status="202",} 58.0
-request_status_total{path="/tableinput",method="POST",status="200",} 5947.0
-# HELP duration Request duration
-# TYPE duration histogram
-duration_bucket{path="/sap-ping",method="POST",le="0.001",} 0.0
-duration_bucket{path="/sap-ping",method="POST",le="0.1",} 36.0
-duration_bucket{path="/sap-ping",method="POST",le="1.0",} 54.0
-duration_bucket{path="/sap-ping",method="POST",le="10.0",} 58.0
-duration_bucket{path="/sap-ping",method="POST",le="100.0",} 58.0
-duration_bucket{path="/sap-ping",method="POST",le="+Inf",} 58.0
-duration_count{path="/sap-ping",method="POST",} 58.0
-duration_sum{path="/sap-ping",method="POST",} 12.983635545000006
-duration_bucket{path="/tableinput",method="POST",le="0.001",} 0.0
-duration_bucket{path="/tableinput",method="POST",le="0.1",} 4913.0
-duration_bucket{path="/tableinput",method="POST",le="1.0",} 5674.0
-duration_bucket{path="/tableinput",method="POST",le="10.0",} 5886.0
-duration_bucket{path="/tableinput",method="POST",le="100.0",} 5942.0
-duration_bucket{path="/tableinput",method="POST",le="+Inf",} 5947.0
-duration_count{path="/tableinput",method="POST",} 5947.0
-duration_sum{path="/tableinput",method="POST",} 3415.6584721810027
+# HELP service_info Service info
+# TYPE service_info gauge
+service_info{version="4.1",} 1.0
+# HELP service_request_status_total HTTP status codes of requests
+# TYPE service_request_status_total counter
+service_request_status_total{path="/sap-ping",method="POST",status="202",} 58.0
+service_request_status_total{path="/tableinput",method="POST",status="200",} 5947.0
+# HELP service_request_duration Service request duration in seconds
+# TYPE service_request_duration histogram
+service_request_duration_bucket{path="/sap-ping",method="POST",le="0.001",} 0.0
+service_request_duration_bucket{path="/sap-ping",method="POST",le="0.1",} 36.0
+service_request_duration_bucket{path="/sap-ping",method="POST",le="1.0",} 54.0
+service_request_duration_bucket{path="/sap-ping",method="POST",le="10.0",} 58.0
+service_request_duration_bucket{path="/sap-ping",method="POST",le="100.0",} 58.0
+service_request_duration_bucket{path="/sap-ping",method="POST",le="+Inf",} 58.0
+service_request_duration_count{path="/sap-ping",method="POST",} 58.0
+service_request_duration_sum{path="/sap-ping",method="POST",} 12.983635545000006
+service_request_duration_bucket{path="/tableinput",method="POST",le="0.001",} 0.0
+service_request_duration_bucket{path="/tableinput",method="POST",le="0.1",} 4913.0
+service_request_duration_bucket{path="/tableinput",method="POST",le="1.0",} 5674.0
+service_request_duration_bucket{path="/tableinput",method="POST",le="10.0",} 5886.0
+service_request_duration_bucket{path="/tableinput",method="POST",le="100.0",} 5942.0
+service_request_duration_bucket{path="/tableinput",method="POST",le="+Inf",} 5947.0
+service_request_duration_count{path="/tableinput",method="POST",} 5947.0
+service_request_duration_sum{path="/tableinput",method="POST",} 3415.6584721810027
 ```
